@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local feature audits and AI annotation comparisons
+/outputs/phase2_feature_audit/
+/outputs/alex_ai_comparison/
