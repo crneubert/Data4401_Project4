@@ -1,0 +1,14 @@
+{
+  "model": "fine-tuned ResNet-18; five-crop mean probabilities",
+  "classes": [
+    "Alex",
+    "Kelly"
+  ],
+  "checkpoint": "notebook_outputs/best_finetuned_model.pt",
+  "checkpoint_sha256": "225a81e00ee984faf3fddce44977b5f3b6bcb4641a9eb65b439a07c170c7fece",
+  "development_test_correct": 61,
+  "development_test_images": 69,
+  "annotation_inputs": false,
+  "train_validation_rows": 411,
+  "holdout_matches_excel": true
+}
