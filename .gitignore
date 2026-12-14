@@ -225,3 +225,11 @@ __marimo__/
 # Local feature audits and AI annotation comparisons
 /outputs/phase2_feature_audit/
 /outputs/alex_ai_comparison/
+
+# Local inputs and generated files for Project 4 notebooks
+/Alex/
+/Kelly/
+/HoldoutSet01/
+/HoldoutSet02/
+/feature_data/
+/feature_only_outputs/

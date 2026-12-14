@@ -5,6 +5,7 @@ annotations or use filenames/metadata as model inputs. File names only identify 
 """
 from pathlib import Path
 import argparse,csv,hashlib,json
+from tempfile import NamedTemporaryFile
 import numpy as np
 from PIL import Image
 import torch
@@ -14,6 +15,7 @@ from torchvision import models,transforms
 CLASSES=['Alex','Kelly']
 ROOT=Path(__file__).resolve().parent
 DEFAULT_CHECKPOINT=ROOT/'notebook_outputs/best_finetuned_model.pt'
+HOLDOUT2_OUTPUT = ROOT / 'final_cnn_handoff/cnn_holdout02_predictions.csv'
 
 class FinalCNN:
     def __init__(self,checkpoint=DEFAULT_CHECKPOINT):
@@ -57,13 +59,52 @@ def export_train_validation(model,data_dir=ROOT,manifest_path=None,output=None):
             writer=csv.DictWriter(f,fieldnames=list(predictions[0]));writer.writeheader();writer.writerows(predictions)
     return predictions
 
+
+def holdout2_images(directory):
+    formats = {'.png', '.jpg', '.jpeg', '.webp', '.tif', '.tiff', '.bmp'}
+    images = sorted(path for path in directory.iterdir()
+                    if path.is_file() and path.suffix.lower() in formats)
+    if not images:
+        raise ValueError(f'No Holdout Set 2 images found in {directory}')
+    return images
+
+
+def export_holdout2(model, images, output=HOLDOUT2_OUTPUT):
+    predictions = model.predict(images)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    stream = NamedTemporaryFile(mode='w', encoding='utf-8', newline='', dir=output.parent,
+                                delete=False)
+    temporary = Path(stream.name)
+    try:
+        with stream:
+            writer = csv.DictWriter(stream, fieldnames=list(predictions[0]))
+            writer.writeheader()
+            writer.writerows(predictions)
+        temporary.replace(output)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--checkpoint',type=Path,default=DEFAULT_CHECKPOINT)
     p.add_argument('--images',type=Path,help='Image file or directory')
     p.add_argument('--export-train-validation',type=Path,help='Output CSV; uses original split manifest')
     p.add_argument('--data-dir',type=Path,default=ROOT)
-    args=p.parse_args();model=FinalCNN(args.checkpoint)
+    p.add_argument('--holdout2', type=Path, metavar='DIRECTORY',
+                   help=f'Export predictions for the supplied images to {HOLDOUT2_OUTPUT.relative_to(ROOT)}')
+    args = p.parse_args()
+    if args.holdout2 is not None:
+        try:
+            holdout2_paths = holdout2_images(args.holdout2)
+        except (OSError, ValueError) as error:
+            p.error(str(error))
+    if not args.checkpoint.is_file():
+        p.error(f'Checkpoint not found: {args.checkpoint}')
+    model = FinalCNN(args.checkpoint)
+    if args.holdout2 is not None:
+        export_holdout2(model, holdout2_paths)
+        print(f'Exported {len(holdout2_paths)} predictions to {HOLDOUT2_OUTPUT}')
     if args.export_train_validation:
         rows=export_train_validation(model,args.data_dir,output=args.export_train_validation);print(f'Exported {len(rows)} rows')
     if args.images:
