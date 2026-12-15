@@ -1,0 +1,74 @@
+{
+  "run_type": "retrained_from_training_recipe",
+  "checkpoint_sha256": "a47dd7db297b0cb94a16c587e7fb39b48475b3809cfb28961731c0f63d00eebc",
+  "image_source": "review PNGs",
+  "test_membership": "DINOv3 notebook saved per-image development predictions",
+  "metrics": {
+    "dinov3": {
+      "correct": 67,
+      "total": 74,
+      "balanced_accuracy": 0.9029304029304028,
+      "confusion_matrix": [
+        [
+          37,
+          2
+        ],
+        [
+          5,
+          30
+        ]
+      ]
+    },
+    "calibrated_resnet18": {
+      "correct": 63,
+      "total": 74,
+      "balanced_accuracy": 0.8501831501831503,
+      "confusion_matrix": [
+        [
+          34,
+          5
+        ],
+        [
+          6,
+          29
+        ]
+      ]
+    },
+    "five_crop_resnet18": {
+      "correct": 63,
+      "total": 74,
+      "balanced_accuracy": 0.8531135531135531,
+      "confusion_matrix": [
+        [
+          32,
+          7
+        ],
+        [
+          4,
+          31
+        ]
+      ],
+      "test_log_loss": 0.3915488643468826
+    },
+    "paired_vs_five_crop": {
+      "dinov3": {
+        "other_only_correct": 6,
+        "five_crop_only_correct": 2
+      },
+      "calibrated_resnet18": {
+        "other_only_correct": 4,
+        "five_crop_only_correct": 4
+      }
+    }
+  },
+  "training": {
+    "seed": 42,
+    "train_photos": 339,
+    "validation_photos": 72,
+    "test_photos": 74,
+    "head_training_epochs": 20,
+    "fine_tuning_epochs": 5,
+    "selected_fine_tuning_epoch": 2,
+    "selected_validation_log_loss": 0.39651195373800063
+  }
+}
